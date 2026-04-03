@@ -1,0 +1,66 @@
+[
+  {
+    "mk": "Pemrograman Perangkat Bergerak",
+    "hari": "AHAD",
+    "jam": "09:30:00",
+    "dosen": "Aziz Musthafa, S.Kom, M.T.",
+    "ruang": "LAB TI 404",
+    "kelas": "A1"
+  },
+  {
+    "mk": "Pengantar Sains Data",
+    "hari": "SENIN",
+    "jam": "09:30:00",
+    "dosen": "Dihin Muriyatmoko, S.ST., M.T.",
+    "ruang": "LAB TI 404",
+    "kelas": "A2"
+  },
+  {
+    "mk": "KKN",
+    "hari": "SENIN",
+    "jam": "19:00:00",
+    "dosen": "Aziz Musthafa, S.Kom, M.T.",
+    "ruang": "LAB TI 121",
+    "kelas": "A1"
+  },
+  {
+    "mk": "Desain Antar Muka",
+    "hari": "SELASA",
+    "jam": "11:10:00",
+    "dosen": "Rizfi Syarif, M.Kom.",
+    "ruang": "428",
+    "kelas": "A1"
+  },
+  {
+    "mk": "Magang",
+    "hari": "SELASA",
+    "jam": "19:00:00",
+    "dosen": "Aziz Musthafa, S.Kom, M.T.",
+    "ruang": "LAB TI 121",
+    "kelas": "A1"
+  },
+  {
+    "mk": "Pembelajaran Mesin 2",
+    "hari": "RABU",
+    "jam": "09:30:00",
+    "dosen": "Assoc. Prof. Dr. Oddy Virgantara Putra",
+    "ruang": "LAB TI 404",
+    "kelas": "A1"
+  },
+  {
+    "mk": "Teori Peluang",
+    "hari": "KAMIS",
+    "jam": "09:30:00",
+    "dosen": "Assoc. Prof. Triana Harmini, M.Pd.",
+    "ruang": "LAB TI 121",
+    "kelas": "A3"
+  },
+  {
+    "mk": "English for Academic Purpose",
+    "hari": "SABTU",
+    "jam": "11:10:00",
+    "dosen": "Taufiqurrahman, S.Pd., M.T., PCQI.",
+    "ruang": "LAB TI 329",
+    "kelas": "A1"
+  }
+]

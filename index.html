@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassTrack - Modern Dashboard</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+  <style>
+    /* --- TEMA WARNA MODERN LIGHT DASHBOARD --- */
+    :root { 
+      --bg-body: #EAF4F1;       
+      --bg-surface: #FFFFFF;    
+      --primary: #46B29D;       
+      --primary-hover: #359885;
+      --primary-light: #D4EAE5; 
+      --sidebar-bg: #81A49B;    
+      --text-main: #1A2E28;     
+      --text-muted: #79988F;    
+      --border-color: #DDEBE6;  
+      --danger: #FF6B6B;
+      --danger-light: #FFEDED;
+    }
+
+    body { 
+      font-family: 'Inter', sans-serif; 
+      margin: 0; 
+      background: var(--bg-body); 
+      color: var(--text-main); 
+      display: flex; 
+      height: 100vh; 
+      overflow: hidden;
+    }
+
+    /* --- CUSTOM SCROLLBAR --- */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent; 
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1; 
+      border-radius: 10px;
+      border: 3px solid transparent;
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: #94A3B8; 
+    }
+
+    /* --- SIDEBAR --- */
+    .sidebar {
+      width: 80px;
+      background: var(--sidebar-bg);
+      border-radius: 0 24px 24px 0;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 0;
+      box-sizing: border-box;
+      z-index: 10;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.05);
+    }
+
+    .brand {
+      display: none;
+    }
+    
+    /* Icon Logo */
+    .brand-icon {
+      background: white;
+      color: var(--sidebar-bg);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.6);
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      margin-bottom: 15px;
+    }
+
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.1); color: white; }
+    
+    .nav-btn.active { 
+      background: white; 
+      color: var(--sidebar-bg); 
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .nav-btn svg { width: 24px; height: 24px; stroke: currentColor; }
+    .nav-btn span { display: none; }
+
+    /* --- MAIN CONTENT --- */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Topbar Header */
+    .topbar {
+      height: 100px;
+      background: transparent;
+      border-bottom: none;
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+      justify-content: space-between;
+    }
+    .topbar-title { font-weight: 700; font-size: 26px; color: var(--text-main); }
+    .user-profile { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; color: var(--text-main); padding-top: 10px; }
+    .avatar { width: 44px; height: 44px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--sidebar-bg); font-weight: bold; font-size: 18px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+    .main-content {
+      flex: 1;
+      padding: 10px 40px 40px 40px;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+
+    .tab-content { display: none; animation: fadeIn 0.4s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* --- CARDS & UPLOAD --- */
+    .card {
+      background: var(--bg-surface);
+      border-radius: 24px;
+      border: none;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    }
+
+    .upload-area { 
+      border: 2px dashed #CBD5E1; 
+      background: #F8FAFC; 
+      border-radius: 12px; 
+      padding: 40px; 
+      text-align: center; 
+      cursor: pointer; 
+      transition: 0.3s; 
+    }
+    .upload-area:hover { background: var(--primary-light); border-color: var(--primary); }
+    .upload-area h3 { margin: 15px 0 5px 0; color: var(--text-main); font-size: 16px; font-weight: 600; }
+    .upload-area p { color: var(--text-muted); font-size: 14px; margin: 0; }
+    .upload-icon { color: var(--primary); width: 40px; height: 40px; margin: 0 auto; display: block; }
+
+    /* --- TABLE STYLING --- */
+    .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;}
+    .table-header h3 { margin: 0; font-size: 18px; font-weight: 600; }
+    
+    .btn-clear { 
+      background: var(--danger-light); 
+      color: var(--danger); 
+      border: none; 
+      padding: 8px 16px; 
+      border-radius: 8px; 
+      cursor: pointer; 
+      font-weight: 600; 
+      font-size: 13px;
+      transition: 0.2s; 
+    }
+    .btn-clear:hover { background: var(--danger); color: white; }
+
+    .schedule-table { width: 100%; border-collapse: collapse; }
+    .schedule-table th, .schedule-table td { padding: 16px 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+    .schedule-table th { color: var(--text-muted); font-weight: 500; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
+    .schedule-table tr:last-child td { border-bottom: none; }
+    .schedule-table tr:hover td { background: var(--bg-body); }
+    
+    .badge-day { 
+      background: var(--primary-light); 
+      color: var(--primary); 
+      padding: 4px 10px; 
+      border-radius: 20px; 
+      font-size: 12px; 
+      font-weight: 600; 
+    }
+    .mk-title { font-weight: 600; color: var(--text-main); display: block; }
+    .text-sm { font-size: 13px; color: var(--text-muted); margin-top: 4px; display: block; }
+
+    /* --- FULLCALENDAR LIGHT OVERRIDES --- */
+    #calendar { height: 70vh; }
+    .fc { font-family: 'Inter', sans-serif; color: var(--text-main); }
+    .fc-theme-standard td, .fc-theme-standard th, .fc-theme-standard .fc-scrollgrid { border-color: var(--border-color) !important; }
+    .fc .fc-timegrid-slot { height: 2.5em; } 
+    .fc-col-header-cell-cushion { color: var(--text-main) !important; padding: 12px !important; font-weight: 600; font-size: 14px;}
+    .fc-timegrid-slot-label-cushion { color: var(--text-muted) !important; font-size: 13px; }
+    .fc-v-event { border: none !important; border-radius: 6px; box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3); padding: 4px; }
+    .fc-event-main { font-weight: 500; font-size: 12px; }
+    .fc .fc-timegrid-now-indicator-line { border-color: var(--danger); border-width: 2px; }
+    .fc .fc-timegrid-now-indicator-arrow { border-color: var(--danger); background-color: var(--danger); }
+    /* --- TOAST NOTIFICATION --- */
+    .toast {
+      position: fixed;
+      bottom: -100px;
+      right: 20px;
+      background: var(--bg-surface);
+      border-left: 4px solid var(--primary);
+      padding: 16px 20px;
+      border-radius: 8px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      z-index: 1000;
+    }
+    .toast.show {
+      bottom: 30px;
+    }
+    .toast-icon { color: var(--primary); width: 24px; height: 24px; }
+    .toast-content h4 { margin: 0 0 4px 0; font-size: 14px; font-weight: 600; }
+    .toast-content p { margin: 0; font-size: 12px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+      </svg>
+    </div>
+    
+    <button class="nav-btn active" onclick="switchTab('tab-upload', this, 'Dashboard')" title="Dashboard">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('tab-today', this, 'Hari Ini')" title="Hari Ini">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span>Hari Ini</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('tab-kalender', this, 'Kalender')" title="Kalender">
+      <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+      <span>Kalender</span>
+    </button>
+  </aside>
+
+  <div class="main-wrapper">
+    
+    <header class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="user-profile">
+        <span>Fathan Rezah</span>
+        <div class="avatar">F</div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      
+      <div id="tab-upload" class="tab-content active">
+        
+        <div class="card" id="upload-card">
+          <div class="upload-area" id="drop-area">
+            <svg class="upload-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" /></svg>
+            <h3>Upload CSV Jadwal</h3>
+            <p>Klik atau drag file CSV dari SIAKAD ke area ini</p>
+            <input type="file" id="file-input" accept=".csv" style="display: none;">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-header">
+            <h3>Mata Kuliah Terdaftar</h3>
+            <button class="btn-clear" onclick="hapusSemua()">Reset Data</button>
+          </div>
+          <table class="schedule-table">
+            <thead><tr><th>Mata Kuliah</th><th>Jadwal</th><th>Dosen Pengampu</th><th>Ruangan</th><th>Aksi</th></tr></thead>
+            <tbody id="jadwal-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-today" class="tab-content">
+        <div class="card">
+          <h3 style="margin-top:0; margin-bottom: 20px;">Jadwal Kuliah (<span id="today-date"></span>)</h3>
+          <table class="schedule-table">
+            <thead><tr><th>Mata Kuliah</th><th>Jam</th><th>Dosen Pengampu</th><th>Ruangan</th></tr></thead>
+            <tbody id="today-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-kalender" class="tab-content">
+        <div class="card">
+          <div id="calendar"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <div class="toast" id="toastBox">
+    <svg class="toast-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <div class="toast-content">
+      <h4 id="toast-title">Sukses</h4>
+      <p id="toast-message">Data berhasl.</p>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div id="editModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:9999; justify-content:center; align-items:center;">
+    <div class="card" style="width: 400px; padding: 30px; margin:0;">
+      <h3 style="margin-top:0;">Edit Jadwal</h3>
+      <input type="hidden" id="edit-idx">
+      <div style="margin-bottom:15px;">
+        <label style="font-size:13px; font-weight:600; color:var(--text-muted);">Mata Kuliah</label><br>
+        <input type="text" id="edit-mk" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; margin-top:5px; box-sizing:border-box;">
+      </div>
+      <div style="display:flex; gap:10px; margin-bottom:15px;">
+        <div style="flex:1;">
+          <label style="font-size:13px; font-weight:600; color:var(--text-muted);">Hari</label><br>
+          <select id="edit-hari" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; margin-top:5px; box-sizing:border-box;">
+            <option value="SENIN">Senin</option><option value="SELASA">Selasa</option><option value="RABU">Rabu</option><option value="KAMIS">Kamis</option><option value="JUMAT">Jumat</option><option value="SABTU">Sabtu</option><option value="AHAD">Minggu</option>
+          </select>
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:13px; font-weight:600; color:var(--text-muted);">Jam (Mulai)</label><br>
+          <input type="time" id="edit-jam" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; margin-top:5px; box-sizing:border-box;">
+        </div>
+      </div>
+      <div style="margin-bottom:15px;">
+        <label style="font-size:13px; font-weight:600; color:var(--text-muted);">Ruangan</label><br>
+        <input type="text" id="edit-ruang" style="width:100%; padding:10px; border:1px solid var(--border-color); border-radius:8px; margin-top:5px; box-sizing:border-box;">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top: 24px;">
+        <button onclick="document.getElementById('editModal').style.display='none'" style="padding:10px 15px; background:var(--bg-body); border:none; border-radius:8px; cursor:pointer; font-weight:600;">Batal</button>
+        <button onclick="simpanEdit()" style="background:var(--primary); color:white; padding:10px 15px; border:none; border-radius:8px; cursor:pointer; font-weight:600;">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fs = require('fs');
+    const path = require('path');
+    const dataFilePath = path.join(__dirname, 'jadwal.json');
+    let calendar;
+
+    // --- FUNGSI PARSING CSV ---
+    function parseCSVFile(file) {
+      Papa.parse(file, {
+        header: true, skipEmptyLines: true,  
+        complete: function(results) {
+          const dataCSV = results.data;
+          let extractedJadwal = [];
+
+          dataCSV.forEach(row => {
+            let rawMK = row['Kode & Mata Kuliah'] || '';
+            let mk = rawMK.includes('-') ? rawMK.split('-')[1].trim() : rawMK.trim();
+            let hari = row['Hari'] || '';
+            let rawJam = row['Waktu'] || '';
+            let jamParts = rawJam.split(':');
+            let jam = '';
+            if (jamParts.length >= 2) jam = String(jamParts[0]).padStart(2, '0') + ':' + String(jamParts[1]).padStart(2, '0') + ':00';
+            let dosen = row['Dosen Pengampu'] || '-';
+            let ruang = row['Ruang'] || '-';
+            let kelas = row['Kelas'] || '-';
+
+            if (mk && hari && jam) {
+              extractedJadwal.push({ mk, hari: hari.trim().toUpperCase(), jam, dosen: dosen.trim(), ruang: ruang.trim(), kelas: kelas.trim() });
+            }
+          });
+
+          if (extractedJadwal.length > 0) {
+            saveData(extractedJadwal); renderTable();
+            showToast('Sinkronisasi Sukses', `${extractedJadwal.length} jadwal disinkronkan ke Dashboard.`);
+          }
+        }
+      });
+    }
+
+    // --- MANAJEMEN DATA ---
+    function loadData() { return fs.existsSync(dataFilePath) ? JSON.parse(fs.readFileSync(dataFilePath)) : []; }
+    function saveData(data) { fs.writeFileSync(dataFilePath, JSON.stringify(data, null, 2)); }
+    function hapusSemua() { if(confirm("Yakin ingin menghapus semua jadwal dari sistem?")) { saveData([]); renderTable(); showToast('Dihapus', 'Semua jadwal dibersihkan.'); } }
+    
+    function hapusJadwal(index) {
+      if(confirm("Hapus mata kuliah ini?")) {
+        const jadwal = loadData();
+        jadwal.splice(index, 1);
+        saveData(jadwal);
+        renderTable();
+        showToast('Dihapus', 'Mata kuliah berhasil dihapus.');
+      }
+    }
+
+    function editJadwal(index) {
+      const jadwal = loadData();
+      const item = jadwal[index];
+      document.getElementById('edit-idx').value = index;
+      document.getElementById('edit-mk').value = item.mk;
+      document.getElementById('edit-hari').value = item.hari;
+      let jamStr = item.jam;
+      if(jamStr.split(':').length === 3) jamStr = jamStr.substring(0,5);
+      document.getElementById('edit-jam').value = jamStr;
+      document.getElementById('edit-ruang').value = item.ruang;
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function simpanEdit() {
+      const index = document.getElementById('edit-idx').value;
+      const jadwal = loadData();
+      
+      jadwal[index].mk = document.getElementById('edit-mk').value;
+      jadwal[index].hari = document.getElementById('edit-hari').value;
+      jadwal[index].jam = document.getElementById('edit-jam').value + ':00';
+      jadwal[index].ruang = document.getElementById('edit-ruang').value;
+      
+      saveData(jadwal);
+      document.getElementById('editModal').style.display = 'none';
+      renderTable();
+      showToast('Diperbarui', 'Data jadwal berhasil diupdate.');
+      if(document.getElementById('tab-kalender').classList.contains('active')) renderCalendar();
+    }
+
+    function showToast(title, message) {
+      const toast = document.getElementById('toastBox');
+      document.getElementById('toast-title').innerText = title;
+      document.getElementById('toast-message').innerText = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function renderTable() {
+      const jadwal = loadData();
+      const tbody = document.getElementById('jadwal-body');
+      tbody.innerHTML = '';
+      
+      if (jadwal.length === 0) {
+        document.getElementById('upload-card').style.display = 'block';
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 30px;">Belum ada jadwal. Silakan upload file CSV.</td></tr>`;
+        return;
+      } else {
+        document.getElementById('upload-card').style.display = 'none';
+      }
+
+      jadwal.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td><span class="mk-title">${item.mk}</span></td>
+          <td><span class="badge-day">${item.hari}</span><span class="text-sm">${item.jam}</span></td>
+          <td><span class="mk-title" style="font-weight: 500;">${item.dosen}</span></td>
+          <td><span class="mk-title">${item.ruang}</span><span class="text-sm">Kelas ${item.kelas}</span></td>
+          <td>
+            <button class="btn-clear" onclick="editJadwal(${index})" style="background: var(--primary-light); color: var(--primary); padding: 6px 10px; font-size: 11px; margin-right: 5px;">Edit</button>
+            <button class="btn-clear" onclick="hapusJadwal(${index})" style="padding: 6px 10px; font-size: 11px;">Hapus</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function renderToday() {
+      const jadwal = loadData();
+      const tbody = document.getElementById('today-body');
+      const daysMap = { 0: 'MINGGU', 1: 'SENIN', 2: 'SELASA', 3: 'RABU', 4: 'KAMIS', 5: 'JUMAT', 6: 'SABTU' };
+      const hariIni = daysMap[new Date().getDay()];
+      
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('today-date').innerText = new Date().toLocaleDateString('id-ID', options);
+      
+      const jadwalHariIni = jadwal.filter(j => j.hari === hariIni).sort((a,b) => a.jam.localeCompare(b.jam));
+      
+      tbody.innerHTML = '';
+      if (jadwalHariIni.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 30px;">Tidak ada jadwal kuliah hari ini. Waktunya bersantai! 🎉</td></tr>`;
+        return;
+      }
+      
+      jadwalHariIni.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td><span class="mk-title">${item.mk}</span><span class="text-sm">Kelas ${item.kelas}</span></td>
+          <td><span class="badge-day">${item.jam.substring(0,5)}</span></td>
+          <td><span class="mk-title" style="font-weight: 500;">${item.dosen}</span></td>
+          <td><span class="mk-title">${item.ruang}</span></td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // --- NAVIGASI ---
+    function switchTab(tabId, btn, title) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('page-title').innerText = title;
+      if (tabId === 'tab-kalender') renderCalendar();
+      if (tabId === 'tab-today') renderToday();
+    }
+
+    // --- RENDER KALENDER (Light Theme) ---
+    function renderCalendar() {
+      const mapHari = { 'MINGGU': 0, 'AHAD': 0, 'SENIN': 1, 'SELASA': 2, 'RABU': 3, 'KAMIS': 4, 'JUMAT': 5, 'SABTU': 6 };
+      
+      const events = loadData().map(item => {
+        let [h, m] = item.jam.split(':').map(Number);
+        
+        let endH = h + 1;
+        let endM = m + 30;
+        if (endM >= 60) {
+            endM -= 60;
+            endH += 1;
+        }
+        endH = endH % 24;
+
+        return {
+          title: `${item.mk}\n${item.ruang} (${item.kelas})`,
+          daysOfWeek: [mapHari[item.hari]],
+          startTime: item.jam,
+          endTime: `${String(endH).padStart(2,'0')}:${String(endM).padStart(2,'0')}:00`,
+          backgroundColor: '#46B29D',  /* Primary Mint Blue */
+          borderColor: '#46B29D',
+          textColor: '#FFFFFF'
+        };
+      });
+
+      if (calendar) calendar.destroy();
+      calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+        initialView: 'timeGridWeek', events: events, headerToolbar: false,
+        firstDay: 1, slotMinTime: '07:00:00', slotMaxTime: '22:00:00',
+        allDaySlot: false, dayHeaderFormat: { weekday: 'long' },
+        nowIndicator: true
+      });
+      calendar.render();
+    }
+
+    // --- UPLOAD HANDLER ---
+    const dropArea = document.getElementById('drop-area');
+    const fileInput = document.getElementById('file-input');
+    dropArea.onclick = () => fileInput.click();
+    fileInput.onchange = (e) => { if(e.target.files[0]) parseCSVFile(e.target.files[0]); fileInput.value = ""; };
+    dropArea.ondragover = (e) => { e.preventDefault(); dropArea.style.borderColor = "var(--primary)"; dropArea.style.background = "var(--primary-light)"; };
+    dropArea.ondragleave = () => { dropArea.style.borderColor = "#CBD5E1"; dropArea.style.background = "#F8FAFC"; };
+    dropArea.ondrop = (e) => { e.preventDefault(); dropArea.style.borderColor = "#CBD5E1"; dropArea.style.background = "#F8FAFC";
+      if (e.dataTransfer.files[0] && e.dataTransfer.files[0].name.endsWith(".csv")) parseCSVFile(e.dataTransfer.files[0]);
+    };
+
+    renderTable();
+    renderToday();
+  </script>
+</body>
+</html>
